@@ -20,6 +20,7 @@ El movimiento son dos LEGO SPIKE Prime Hubs con [Pybricks](https://pybricks.com/
 |---|---|---|
 | Control | `control.py` | Control por inclinación: lee el giroscopio del hub y manda velocidad y giro |
 | Vehículo | `vehiculo.py` | Camina, esquiva paredes, detecta grietas, marca el punto y arma el reporte |
+| Cámara | `transmision/main.py` | Corre en la M-Vision Cam: toma la imagen, la pasa a JPEG y la manda por USB |
 | Servidor | `transmision/stream_server.py` | Corre en la laptop: junta el video y los datos del sensor y los pone en una página para los Quest |
 | Sensor | `transmision/sensor_mini_r4.ino` | Corre en el Mini R4: lee temperatura y humedad y las manda por serial |
 
@@ -123,12 +124,13 @@ total_activaciones_sensor_E,...
 
 ### Transmisión
 
-1. Carga `sensor_mini_r4.ino` en el Mini R4 con el Arduino IDE (placa Arduino UNO R4 WiFi, librería `MatrixMiniR4`).
-2. Conecta la cámara y el Mini R4 a la laptop. Revisa los puertos COM y cámbialos en `stream_server.py` si no son COM6 y COM7.
-3. Instala lo necesario con `pip install -r requirements.txt`.
-4. Corre `python transmision/stream_server.py`.
-5. Prende el hotspot de Windows y conecta los Quest a esa red.
-6. En el navegador de los Quest abre la dirección que sale en la consola, por ejemplo `http://192.168.137.1:8080/`.
+1. Guarda `transmision/main.py` en la M-Vision Cam (con el OpenMV IDE) para que arranque sola al prenderla.
+2. Carga `sensor_mini_r4.ino` en el Mini R4 con el Arduino IDE (placa Arduino UNO R4 WiFi, librería `MatrixMiniR4`).
+3. Conecta la cámara y el Mini R4 a la laptop. Revisa los puertos COM y cámbialos en `stream_server.py` si no son COM6 y COM7.
+4. Instala lo necesario con `pip install -r requirements.txt`.
+5. Corre `python transmision/stream_server.py`.
+6. Prende el hotspot de Windows y conecta los Quest a esa red.
+7. En el navegador de los Quest abre la dirección que sale en la consola, por ejemplo `http://192.168.137.1:8080/`.
 
 ### Valores que se pueden cambiar
 
@@ -139,6 +141,7 @@ total_activaciones_sensor_E,...
 | `GAP_DISTANCE` | vehiculo.py | 100 mm | Distancia al piso que cuenta como grieta |
 | `OBSTACLE_DISTANCE` | vehiculo.py | 40 mm | Distancia a la pared para esquivar |
 | `SUMMARY_TIMEOUT` | vehiculo.py | 3000 ms | Cuánto espera antes del resumen |
+| `JPEG_QUALITY` | main.py | 60 | Calidad del video (más bajo = más fluido) |
 | `CAMERA_PORT` / `SENSOR_PORT` | stream_server.py | COM6 / COM7 | Puertos de la cámara y del Mini R4 |
 | `HTTP_PORT` | stream_server.py | 8080 | Puerto de la página para los Quest |
 
