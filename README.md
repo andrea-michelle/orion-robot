@@ -2,7 +2,7 @@
 
 **Object Recognition Intelligent Operational Navigator**
 
-Robot de inspección de patrimonio histórico. Recorre el piso de edificios antiguos, detecta grietas y daños, marca el punto exacto y genera un reporte de la inspección.
+Robot de inspección de patrimonio histórico. Recorre el piso de edificios antiguos, detecta grietas y daños, marca el punto exacto y genera un reporte de la inspección. Además transmite el video de su cámara y la temperatura y humedad del lugar en vivo a unos lentes Meta Quest.
 
 Proyecto del equipo **RoboTigers** para la World Robot Olympiad 2026, categoría Future Innovators Senior. Probado en la Catedral de Comayagua, Honduras.
 
@@ -10,12 +10,14 @@ Proyecto del equipo **RoboTigers** para la World Robot Olympiad 2026, categoría
 
 ## Cómo funciona
 
-El sistema usa dos LEGO SPIKE Prime Hubs programados en [Pybricks](https://pybricks.com/) que se comunican por Bluetooth (BLE broadcast).
+El movimiento usa dos LEGO SPIKE Prime Hubs programados en [Pybricks](https://pybricks.com/) que se comunican por Bluetooth (BLE broadcast). La transmisión usa una M-Vision Cam y un MATRIX Mini R4 conectados a una laptop.
 
-| Hub | Archivo | Función |
+| Parte | Archivo | Función |
 |---|---|---|
 | Control | `control.py` | Control remoto por inclinación: lee el giroscopio del hub y transmite velocidad de avance y de giro |
 | Vehículo | `vehiculo.py` | Camina, esquiva paredes, detecta grietas, marca el punto y genera el reporte |
+| Servidor | `transmision/stream_server.py` | Corre en la laptop: junta el video y los datos del sensor y los sirve en una página para los Meta Quest |
+| Sensor | `transmision/sensor_mini_r4.ino` | Corre en el MATRIX Mini R4: lee temperatura y humedad y las manda por serial |
 
 ### Control remoto (`control.py`)
 
@@ -41,6 +43,21 @@ total_activaciones_sensor_E,...
 === FIN REPORTE ===
 ```
 
+### Transmisión a los Meta Quest (`transmision/`)
+
+- **Cámara:** la M-Vision Cam manda cada imagen por USB con el formato `0xAA 0x55` + 4 bytes de tamaño + JPEG.
+- **Sensor:** el Mini R4 lee un DHT11 cada segundo, muestra los valores en su pantalla OLED y los manda por serial como `temperatura,humedad`.
+- **Servidor:** `stream_server.py` lee los dos puertos COM al mismo tiempo, cada uno en su propio hilo, y levanta un servidor web en el puerto 8080.
+- **Visor:** en el navegador de los Meta Quest se ve el video en pantalla completa, con la temperatura y la humedad en una esquina. La página pide una imagen nueva cada 80 ms y los datos del sensor cada segundo.
+
+| Ruta | Qué devuelve |
+|---|---|
+| `/` | Página con video y datos del sensor |
+| `/frame` | Una imagen JPEG (la que usa la página) |
+| `/stream` | Video MJPEG continuo |
+| `/sensor` | Temperatura y humedad en JSON |
+| `/update_sensor?temp=&hum=` | Recibe los datos por WiFi en vez de por cable |
+
 ---
 
 ## Hardware
@@ -57,6 +74,12 @@ total_activaciones_sensor_E,...
 - Sensor ultrasónico inferior (grietas): puerto E
 - Sensor ultrasónico lateral (paredes): puerto F
 
+**Transmisión**
+- M-Vision Cam (MS-010), conectada a la laptop por USB-C
+- MATRIX Mini R4 Controller con sensor DHT11 en el puerto D1
+- Laptop con Windows y Python
+- Lentes Meta Quest
+
 ---
 
 ## Cómo usarlo
@@ -67,6 +90,15 @@ total_activaciones_sensor_E,...
 4. Aprieta el gatillo e inclina el control para mover a Orion.
 5. Al terminar, suelta el gatillo. Conecta el vehículo por USB a Pybricks Code para ver el reporte.
 
+### Transmisión
+
+1. Carga `sensor_mini_r4.ino` en el Mini R4 desde el Arduino IDE (placa Arduino UNO R4 WiFi, librería `MatrixMiniR4`).
+2. Conecta la cámara y el Mini R4 a la laptop. Revisa sus puertos COM y cámbialos en `stream_server.py` si es necesario (por defecto COM6 y COM7).
+3. Instala la dependencia con `pip install pyserial`.
+4. Corre `python transmision/stream_server.py`.
+5. Activa el hotspot de Windows y conecta los Meta Quest a esa red.
+6. En el navegador de los Quest, abre la dirección que muestra la consola, por ejemplo `http://192.168.137.1:8080/`.
+
 ### Parámetros ajustables
 
 | Variable | Archivo | Valor | Qué controla |
@@ -76,6 +108,8 @@ total_activaciones_sensor_E,...
 | `GAP_DISTANCE` | vehiculo.py | 100 mm | Distancia al piso que cuenta como grieta |
 | `OBSTACLE_DISTANCE` | vehiculo.py | 40 mm | Distancia a la pared para esquivar |
 | `SUMMARY_TIMEOUT` | vehiculo.py | 3000 ms | Espera antes del resumen |
+| `CAMERA_PORT` / `SENSOR_PORT` | stream_server.py | COM6 / COM7 | Puertos de la cámara y del Mini R4 |
+| `HTTP_PORT` | stream_server.py | 8080 | Puerto de la página para los Quest |
 
 ---
 
