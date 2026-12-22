@@ -1,0 +1,2 @@
+# solo para transmision/stream_server.py (corre en la laptop)
+pyserial>=3.5
