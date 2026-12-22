@@ -1,0 +1,18 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# claves y config local, no subir
+.env
+*.key
+secrets.py
+
+# arduino
+build/
+
+# sistema
+.DS_Store
+Thumbs.db
+.vscode/
