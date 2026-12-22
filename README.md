@@ -23,6 +23,19 @@ El movimiento usa dos LEGO SPIKE Prime Hubs programados en [Pybricks](https://py
 | Servidor | `transmision/stream_server.py` | Corre en la laptop: junta el video y los datos del sensor y los sirve en una página para los Meta Quest |
 | Sensor | `transmision/sensor_mini_r4.ino` | Corre en el MATRIX Mini R4: lee temperatura y humedad y las manda por serial |
 
+```mermaid
+flowchart LR
+    subgraph mov[Movimiento]
+        C[Control<br/>SPIKE Hub] -- "BLE canal 47<br/>velocidad y giro" --> V[Vehículo<br/>SPIKE Hub]
+        V -- "reporte CSV<br/>por USB" --> R[(Reporte)]
+    end
+    subgraph tx[Transmisión]
+        CAM[M-Vision Cam] -- "USB serial<br/>JPEG" --> L[Laptop<br/>stream_server.py]
+        S[Mini R4<br/>DHT11] -- "USB serial<br/>temp,hum" --> L
+        L -- "WiFi hotspot<br/>HTTP :8080" --> Q[Meta Quest]
+    end
+```
+
 ### Control remoto (`control.py`)
 
 <p align="center">
@@ -112,7 +125,7 @@ total_activaciones_sensor_E,...
 
 1. Carga `sensor_mini_r4.ino` en el Mini R4 desde el Arduino IDE (placa Arduino UNO R4 WiFi, librería `MatrixMiniR4`).
 2. Conecta la cámara y el Mini R4 a la laptop. Revisa sus puertos COM y cámbialos en `stream_server.py` si es necesario (por defecto COM6 y COM7).
-3. Instala la dependencia con `pip install pyserial`.
+3. Instala las dependencias con `pip install -r requirements.txt`.
 4. Corre `python transmision/stream_server.py`.
 5. Activa el hotspot de Windows y conecta los Meta Quest a esa red.
 6. En el navegador de los Quest, abre la dirección que muestra la consola, por ejemplo `http://192.168.137.1:8080/`.
@@ -134,3 +147,5 @@ total_activaciones_sensor_E,...
 ## Equipo
 
 **RoboTigers** · Instituto Experimental Bilingüe La Salle · San Pedro Sula, Honduras
+
+Código bajo licencia [MIT](LICENSE).
