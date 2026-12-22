@@ -2,6 +2,10 @@
 
 **Object Recognition Intelligent Operational Navigator**
 
+<p align="center">
+  <img src="img/orion-catedral.jpg" width="420" />
+</p>
+
 Robot de inspección de patrimonio histórico. Recorre el piso de edificios antiguos, detecta grietas y daños, marca el punto exacto y genera un reporte de la inspección. Además transmite el video de su cámara y la temperatura y humedad del lugar en vivo a unos lentes Meta Quest.
 
 Proyecto del equipo **RoboTigers** para la World Robot Olympiad 2026, categoría Future Innovators Senior. Probado en la Catedral de Comayagua, Honduras.
@@ -20,6 +24,10 @@ El movimiento usa dos LEGO SPIKE Prime Hubs programados en [Pybricks](https://py
 | Sensor | `transmision/sensor_mini_r4.ino` | Corre en el MATRIX Mini R4: lee temperatura y humedad y las manda por serial |
 
 ### Control remoto (`control.py`)
+
+<p align="center">
+  <img src="img/orion-caminando.gif" width="260" />
+</p>
 
 - **Gatillo de seguridad:** el robot solo se mueve mientras se aprieta el sensor de fuerza.
 - **Dirección por inclinación:** inclinar el control hacia adelante o atrás mueve el robot en esa dirección, e inclinarlo a los lados lo hace girar. La velocidad es proporcional al ángulo, con zona muerta de 5°.
@@ -57,6 +65,16 @@ total_activaciones_sensor_E,...
 | `/stream` | Video MJPEG continuo |
 | `/sensor` | Temperatura y humedad en JSON |
 | `/update_sensor?temp=&hum=` | Recibe los datos por WiFi en vez de por cable |
+
+---
+
+## Fotos
+
+<p align="center">
+  <img src="img/orion-vista.jpg" width="260" />
+  <img src="img/orion-campanario.jpg" width="260" />
+  <img src="img/orion-control.jpg" width="260" />
+</p>
 
 ---
 
